@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>長時程多代理 AI・電子書流水線說明</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; color: #111; background: #fff; }
+  .page { width: 1280px; height: 720px; padding: 64px 80px; position: relative; page-break-after: always; overflow: hidden; background: #fff; }
+  .page:last-child { page-break-after: auto; }
+  .kicker { font-size: 18px; letter-spacing: 3px; color: #555; font-weight: 700; margin-bottom: 14px; }
+  h1 { font-size: 44px; line-height: 1.25; font-weight: 800; margin-bottom: 30px; }
+  h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  p, li, td, th { font-size: 20px; line-height: 1.6; }
+  .muted { color: #555; }
+  .foot { position: absolute; left: 80px; bottom: 34px; font-size: 15px; color: #666; }
+  .pno { position: absolute; right: 60px; bottom: 34px; font-size: 15px; color: #888; }
+  .row { display: flex; gap: 20px; align-items: stretch; }
+  .box { border: 1.5px solid #bbb; border-radius: 10px; padding: 18px 20px; flex: 1; background: #fff; }
+  .box p { font-size: 18px; }
+  .arrow { align-self: center; font-size: 30px; color: #444; }
+  .num { display: inline-flex; width: 34px; height: 34px; border: 2px solid #111; border-radius: 50%; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; margin-right: 12px; flex: none; }
+  table { border-collapse: collapse; width: 100%; }
+  th { background: #f0f0f0; text-align: left; font-weight: 800; border: 1px solid #ccc; padding: 9px 14px; font-size: 18px; }
+  td { border: 1px solid #ccc; padding: 9px 14px; font-size: 18px; vertical-align: top; }
+  .big { font-size: 64px; font-weight: 800; line-height: 1.1; }
+  .stat { border: 1.5px solid #bbb; border-radius: 10px; padding: 24px; flex: 1; }
+  .stat p { font-size: 18px; margin-top: 10px; }
+  .note { border-left: 5px solid #111; padding: 10px 18px; margin-top: 26px; font-size: 20px; }
+  .tag { display: inline-block; border: 1px solid #999; border-radius: 6px; padding: 1px 10px; font-size: 15px; color: #333; margin-right: 6px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .item { display: flex; align-items: flex-start; border: 1.5px solid #bbb; border-radius: 10px; padding: 16px 20px; margin-bottom: 14px; }
+  .item p { font-size: 19px; }
+</style>
+</head>
+<body>
+<!-- 長時程多代理：電子書流水線說明頁 -->
+<section class="page">
+  <div class="kicker">長時程多代理 AI・我的實作</div>
+  <h1 style="margin-bottom:20px">電子書流水線：跨機器、跨天自己跑完的多代理系統</h1>
+  <div class="row">
+    <div class="box"><h2>本機</h2><p>直立螢幕截圖、分章、合併 PDF</p></div><div class="arrow">→</div>
+    <div class="box"><h2>VPS</h2><p>建 NotebookLM、上傳各章、觸發語音／簡報／影片／圖表</p></div><div class="arrow">→</div>
+    <div class="box"><h2>排程續跑</h2><p>每 10～20 分鐘醒來對帳、補觸發</p></div><div class="arrow">→</div>
+    <div class="box"><h2>上線通知</h2><p>播放清單、簡報網頁、YouTube；Gmail＋Telegram</p></div>
+  </div>
+  <table style="margin-top:22px">
+    <tr><th style="width:26%">Harness 控制手段</th><th>我在流水線裡的做法</th></tr>
+    <tr><td>狀態與記憶</td><td>每階段完成才寫狀態檔；每輪以 NotebookLM 的實際清單為唯一真相重新對帳，中斷後能自我修正</td></tr>
+    <tr><td>執行期操控</td><td>flock 防重複執行；遇限流記錄後就停、不硬重試；看門狗發現程式停了自動重啟</td></tr>
+    <tr><td>冪等與防重複</td><td>限流的觸發先等 60 分鐘確認沒有「幽靈產物」才重送；已完成的產物線不重做</td></tr>
+    <tr><td>期限與求救</td><td>超過期限未完成就寄信求救並刪除排程，不留孤兒排程</td></tr>
+    <tr><td>可觀測性</td><td>產物可用就通知，不等全部做完；每輪寫摘要紀錄</td></tr>
+  </table>
+  <p class="muted" style="margin-top:10px;font-size:17px">實例：K142 這本書 10 章 × 4 類共 40 件產物，遇到配額限流仍跨兩天自動補齊。</p>
+  
+</section>
+
+</body>
+</html>
